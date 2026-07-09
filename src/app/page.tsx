@@ -2,14 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { addMonths, format } from "date-fns";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard/header";
 import { MonthCalendar } from "@/components/calendar/month-calendar";
 import { EventTimeline } from "@/components/timeline/event-timeline";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { type CalendarEvent } from "@/lib/types";
-import { fetchEvents, getDefaultDateRange } from "@/lib/api";
+import { fetchEvents, getDateRangeForMonth } from "@/lib/api";
 
 export default function Home() {
   const [baseMonth, setBaseMonth] = useState(new Date());
@@ -19,9 +18,9 @@ export default function Home() {
 
   const nextMonth = addMonths(baseMonth, 1);
 
-  // Fetch events on mount
+  // Fetch events when baseMonth changes
   useEffect(() => {
-    const range = getDefaultDateRange();
+    const range = getDateRangeForMonth(baseMonth);
     setLoading(true);
     fetchEvents(range)
       .then((data) => {
@@ -31,15 +30,7 @@ export default function Home() {
       .catch(() => {
         setLoading(false);
       });
-  }, []);
-
-  const handlePrevMonth = useCallback(() => {
-    setBaseMonth((m) => addMonths(m, -1));
-  }, []);
-
-  const handleNextMonth = useCallback(() => {
-    setBaseMonth((m) => addMonths(m, 1));
-  }, []);
+  }, [baseMonth]);
 
   const handleSelectDate = useCallback((date: Date) => {
     setSelectedDate(date);
@@ -63,17 +54,18 @@ export default function Home() {
         <section className="mb-10 animate-fade-in-up">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-1">
-              <Button onClick={handlePrevMonth} size="icon">
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button onClick={handleNextMonth} size="icon">
-                <ChevronRight className="h-4 w-4" />
-              </Button>
             </div>
-            <span className="text-sm text-zinc-500 dark:text-zinc-400">
-              {format(baseMonth, "MMMM yyyy")} —{" "}
-              {format(nextMonth, "MMMM yyyy")}
-            </span>
+            <input
+              type="month"
+              value={format(baseMonth, "yyyy-MM")}
+              onChange={(e) => {
+                if (e.target.value) {
+                  const [year, month] = e.target.value.split("-").map(Number);
+                  setBaseMonth(new Date(year, month - 1, 1));
+                }
+              }}
+              className="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-sm text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+            />
           </div>
           <Card className="p-4 sm:p-6">
             {loading ? (

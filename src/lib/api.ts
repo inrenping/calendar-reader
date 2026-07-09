@@ -44,12 +44,11 @@ export async function fetchEvents(
 }
 
 /**
- * Get default date range: current month + next 2 months
+ * Get date range for the given month: 1st of month to last day of next month.
  */
-export function getDefaultDateRange(): EventsFetchParams {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
-  const end = new Date(now.getFullYear(), now.getMonth() + 3, 0);
+export function getDateRangeForMonth(month: Date): EventsFetchParams {
+  const start = new Date(month.getFullYear(), month.getMonth(), 1);
+  const end = new Date(month.getFullYear(), month.getMonth() + 2, 0);
 
   return {
     startDate: formatDate(start),
