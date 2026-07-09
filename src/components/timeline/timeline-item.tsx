@@ -32,7 +32,7 @@ export function TimelineItem({
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 min-w-0 items-start justify-between gap-4 pt-1">
+      <div className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4 pt-1">
         <div className="min-w-0">
           <button
             onClick={() => onSelect(event.date)}
@@ -54,7 +54,7 @@ export function TimelineItem({
             </p>
           )}
         </div>
-        <div className="shrink-0 text-right text-xs text-zinc-400 dark:text-zinc-500">
+        <div className="shrink-0 text-left sm:text-right text-xs text-zinc-400 dark:text-zinc-500">
           <div>{format(event.date, "yyyy年M月d日 HH:mm")}</div>
           <div className="mt-0.5">
             {sameDay
