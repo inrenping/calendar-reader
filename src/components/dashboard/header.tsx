@@ -14,10 +14,10 @@ export function DashboardHeader() {
         />
         <div>
           <h1 className="text-lg font-semibold tracking-tight">
-            Calendar Reader
+            宁波地区相关赛历
           </h1>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Event Dashboard
+            宁波及其周边地区马拉松路跑越野赛等信息汇总标记
           </p>
         </div>
       </div>

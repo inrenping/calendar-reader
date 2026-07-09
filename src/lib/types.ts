@@ -1,39 +1,20 @@
-export type EventType = "race" | "training" | "release" | "registration" | "default";
+export type EventType = "marathon" | "trail" | "default";
 
 export type CalendarEvent = {
   id: string;
   title: string;
   date: Date;
+  endDate: Date;
   type: EventType;
   description?: string;
   url?: string;
   location?: string;
 };
 
-export const eventTypeConfig: Record<
-  EventType,
-  { label: string; dotColor: string }
-> = {
-  race: {
-    label: "Race",
-    dotColor: "bg-orange-500",
-  },
-  training: {
-    label: "Training",
-    dotColor: "bg-emerald-500",
-  },
-  release: {
-    label: "Release",
-    dotColor: "bg-blue-500",
-  },
-  registration: {
-    label: "Registration",
-    dotColor: "bg-purple-500",
-  },
-  default: {
-    label: "Event",
-    dotColor: "bg-zinc-400",
-  },
+export const eventTypeConfig: Record<EventType, { dotColor: string }> = {
+  marathon: { dotColor: "bg-blue-500" },
+  trail: { dotColor: "bg-orange-500" },
+  default: { dotColor: "bg-zinc-400" },
 };
 
 // --- Google Calendar API types ---
@@ -56,6 +37,7 @@ export type GoogleCalendarEvent = {
   created: string;
   updated: string;
   summary: string;
+  description?: string;
   location?: string;
   creator: GoogleEventCreator;
   start: GoogleEventTime;
@@ -75,41 +57,17 @@ export type GoogleEventsResponse = {
 /** Infer our event type from Google Calendar event attributes */
 export function inferEventType(event: GoogleCalendarEvent): EventType {
   const summary = event.summary?.toLowerCase() ?? "";
-  const organizerName =
-    (event as any).organizer?.displayName?.toLowerCase() ?? "";
 
   if (
     summary.includes("马拉松") ||
-    summary.includes("越野") ||
-    summary.includes("marathon") ||
-    summary.includes("race") ||
-    summary.includes("run") ||
-    summary.includes("赛")
+    summary.includes("marathon")
   ) {
-    return "race";
+    return "marathon";
   }
   if (
-    summary.includes("训练") ||
-    summary.includes("training") ||
-    summary.includes("workout") ||
-    summary.includes("跑步")
+    summary.includes("越野")
   ) {
-    return "training";
-  }
-  if (
-    summary.includes("release") ||
-    summary.includes("发布") ||
-    summary.includes("firmware")
-  ) {
-    return "release";
-  }
-  if (
-    summary.includes("registration") ||
-    summary.includes("报名") ||
-    summary.includes("注册") ||
-    summary.includes("open")
-  ) {
-    return "registration";
+    return "trail";
   }
 
   return "default";
@@ -121,10 +79,9 @@ export function convertGoogleEvent(event: GoogleCalendarEvent): CalendarEvent {
     id: event.id,
     title: event.summary,
     date: new Date(event.start.dateTime),
+    endDate: new Date(event.end.dateTime),
     type: inferEventType(event),
-    description: event.location
-      ? `📍 ${event.location}`
-      : undefined,
+    description: event.description,
     url: event.htmlLink,
     location: event.location,
   };

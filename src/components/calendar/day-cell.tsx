@@ -37,17 +37,17 @@ export function DayCell({
             "relative flex h-9 w-full flex-col items-center justify-center rounded-lg text-sm transition-colors",
             "hover:bg-zinc-100 dark:hover:bg-zinc-800",
             !isCurrentMonth &&
-              "text-zinc-300 dark:text-zinc-600",
+            "text-zinc-300 dark:text-zinc-600",
             today &&
-              "font-semibold text-primary",
+            "font-semibold text-primary",
             isSelected &&
-              "bg-zinc-100 dark:bg-zinc-800"
+            "bg-zinc-100 dark:bg-zinc-800"
           )}
         >
           <span
             className={cn(
               today &&
-                "flex h-7 w-7 items-center justify-center rounded-full border border-primary"
+              "flex h-7 w-7 items-center justify-center rounded-full border border-primary"
             )}
           >
             {format(date, "d")}

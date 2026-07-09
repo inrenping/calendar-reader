@@ -11,7 +11,7 @@ import {
 import { type CalendarEvent } from "@/lib/types";
 import { DayCell } from "./day-cell";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
 
 interface MonthCalendarProps {
   month: Date;
@@ -35,7 +35,7 @@ export function MonthCalendar({
   return (
     <div className="w-full">
       <h3 className="mb-4 text-sm font-semibold text-zinc-500 dark:text-zinc-400">
-        {format(month, "MMMM yyyy")}
+        {format(month, "yyyy年M月")}
       </h3>
       <div className="mb-2 grid grid-cols-7">
         {WEEKDAYS.map((day) => (
@@ -57,8 +57,8 @@ export function MonthCalendar({
             isSelected={
               selectedDate
                 ? day.getFullYear() === selectedDate.getFullYear() &&
-                  day.getMonth() === selectedDate.getMonth() &&
-                  day.getDate() === selectedDate.getDate()
+                day.getMonth() === selectedDate.getMonth() &&
+                day.getDate() === selectedDate.getDate()
                 : false
             }
             onSelect={onSelectDate}

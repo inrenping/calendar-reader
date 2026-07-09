@@ -50,7 +50,7 @@ export function EventTimeline({
       {groupedEvents.map((group) => (
         <div key={group.month.toISOString()}>
           <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-            {format(group.month, "MMMM yyyy")}
+            {format(group.month, "yyyy年M月")}
           </h3>
           <div className="relative pl-0">
             {group.events.map((event, index) => (
