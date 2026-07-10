@@ -1,42 +1,50 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { addMonths, format } from "date-fns";
-import { Loader2, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, Loader2 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard/header";
-import { MonthCalendar } from "@/components/calendar/month-calendar";
 import { EventTimeline } from "@/components/timeline/event-timeline";
 import { Card } from "@/components/ui/card";
 import { type CalendarEvent } from "@/lib/types";
-import { fetchEvents, getDateRangeForMonth } from "@/lib/api";
+import { fetchEvents, formatDate } from "@/lib/api";
+
+const now = new Date();
+const defaultStart = new Date(now.getFullYear(), now.getMonth(), 1);
+const defaultEnd = new Date(now.getFullYear(), now.getMonth() + 6, 1);
 
 export default function Home() {
-  const [baseMonth, setBaseMonth] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
-  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showCalendar, setShowCalendar] = useState(false);
+  const [startDate, setStartDate] = useState(formatDate(defaultStart));
+  const [endDate, setEndDate] = useState(formatDate(defaultEnd));
+  const [nameFilter, setNameFilter] = useState("");
 
-  const nextMonth = addMonths(baseMonth, 1);
-
-  // Fetch events when baseMonth changes
-  useEffect(() => {
-    const range = getDateRangeForMonth(baseMonth);
+  const handleQuery = useCallback(async () => {
     setLoading(true);
-    fetchEvents(range)
-      .then((data) => {
-        setEvents(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
+    try {
+      const data = await fetchEvents({
+        startDate,
+        endDate,
       });
-  }, [baseMonth]);
+      const filtered = nameFilter
+        ? data.filter((e) => e.title.includes(nameFilter))
+        : data;
+      setFilteredEvents(filtered);
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
+    }
+  }, [startDate, endDate, nameFilter]);
+
+  // Auto-query on mount
+  useEffect(() => {
+    handleQuery();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSelectDate = useCallback((date: Date) => {
-    setSelectedDate(date);
     setTimeout(() => {
-      const dateStr = format(date, "yyyy-MM-dd");
+      const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
       const el = document.getElementById(`event-${dateStr}`);
       if (el) {
         el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -51,81 +59,57 @@ export default function Home() {
       </div>
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 sm:px-6 lg:px-8">
-        {/* Calendar Section */}
-        <section className="mb-10 animate-fade-in-up">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-1">
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowCalendar((v) => !v)}
-                className="flex items-center gap-1 text-xs text-zinc-500 sm:hidden dark:text-zinc-400"
-              >
-                {showCalendar ? "收起日历" : "展开日历"}
-                {showCalendar ? (
-                  <ChevronUp className="h-3.5 w-3.5" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5" />
-                )}
-              </button>
+        {/* Filter Section */}
+        <section className="mb-6 animate-fade-in-up">
+          <Card className="p-4 sm:p-6">
+            <div className="flex flex-wrap items-end gap-3">
               <input
-                type="month"
-                value={format(baseMonth, "yyyy-MM")}
-                onChange={(e) => {
-                  if (e.target.value) {
-                    const [year, month] = e.target.value.split("-").map(Number);
-                    setBaseMonth(new Date(year, month - 1, 1));
-                  }
-                }}
-                className="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-sm text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+                type="text"
+                value={nameFilter}
+                onChange={(e) => setNameFilter(e.target.value)}
+                placeholder="活动名称"
+                className="min-w-[200px] flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 placeholder-zinc-400 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500"
               />
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+              />
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
+              />
+              <button
+                onClick={handleQuery}
+                disabled={loading}
+                className="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-50 hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                <Search className="h-4 w-4" />
+                查询
+              </button>
             </div>
-          </div>
-          <div className={showCalendar ? "block" : "hidden sm:block"}>
-            <Card className="p-4 sm:p-6">
-              {loading ? (
-                <div className="flex items-center justify-center py-16">
-                  <Loader2 className="h-5 w-5 animate-spin text-zinc-400" />
-                </div>
-              ) : (
-                <div className="grid gap-8 sm:grid-cols-2">
-                  <MonthCalendar
-                    month={baseMonth}
-                    events={events}
-                    selectedDate={selectedDate}
-                    onSelectDate={handleSelectDate}
-                  />
-                  <MonthCalendar
-                    month={nextMonth}
-                    events={events}
-                    selectedDate={selectedDate}
-                    onSelectDate={handleSelectDate}
-                  />
-                </div>
-              )}
-            </Card>
-          </div>
+          </Card>
         </section>
 
         {/* Timeline Section */}
         <section className="animate-fade-in-up">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Upcoming Events
-          </h2>
           <Card className="p-4 sm:p-6">
             {loading ? (
               <div className="flex items-center justify-center py-16">
                 <Loader2 className="h-5 w-5 animate-spin text-zinc-400" />
               </div>
-            ) : events.length > 0 ? (
+            ) : filteredEvents.length > 0 ? (
               <EventTimeline
-                events={events}
+                events={filteredEvents}
                 onSelectDate={handleSelectDate}
               />
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <p className="text-sm text-zinc-400 dark:text-zinc-500">
-                  No upcoming events
+                  暂无匹配的活动
                 </p>
               </div>
             )}

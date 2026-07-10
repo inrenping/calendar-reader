@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ThemeToggle } from "./theme-toggle";
+import { GitHubLink } from "./github-link";
 
 export function DashboardHeader() {
   return (
@@ -22,8 +23,9 @@ export function DashboardHeader() {
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <ThemeToggle />
-      </div>
+          <ThemeToggle />
+          <GitHubLink />
+        </div>
     </header>
   );
 }

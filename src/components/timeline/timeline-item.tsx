@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { type CalendarEvent, eventTypeConfig } from "@/lib/types";
 import { format, isSameDay } from "date-fns";
+import { Calendar } from "lucide-react";
 
 interface TimelineItemProps {
   event: CalendarEvent;
@@ -32,8 +33,8 @@ export function TimelineItem({
       </div>
 
       {/* Content */}
-      <div className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-4 pt-1">
-        <div className="min-w-0">
+      <div className="flex-1 min-w-0 pt-1">
+        <div className="flex flex-wrap items-baseline gap-x-2">
           <button
             onClick={() => onSelect(event.date)}
             className="group text-left"
@@ -42,26 +43,25 @@ export function TimelineItem({
               {event.title}
             </h4>
           </button>
-          {event.location && (
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-1">
-              📍 {event.location}
-            </p>
-          )}
-          {event.description && (
-            <p className="mt-0.5 flex items-start gap-1 text-sm text-zinc-500 dark:text-zinc-400">
-              <span className="shrink-0">📝</span>
-              <span className="whitespace-pre-wrap">{event.description}</span>
-            </p>
-          )}
-        </div>
-        <div className="shrink-0 text-left sm:text-right text-xs text-zinc-400 dark:text-zinc-500">
-          <div>{format(event.date, "yyyy年M月d日 HH:mm")}</div>
-          <div className="mt-0.5">
+          <div className="shrink-0 text-xs text-zinc-400 dark:text-zinc-500 whitespace-nowrap">
+            <Calendar className="inline h-3.5 w-3.5 -mt-0.5 mr-1" />
+            {format(event.date, "yyyy年M月d日 HH:mm")} ～{" "}
             {sameDay
               ? format(event.endDate, "HH:mm")
               : format(event.endDate, "yyyy年M月d日 HH:mm")}
           </div>
         </div>
+        {event.location && (
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-1">
+            📍 {event.location}
+          </p>
+        )}
+        {event.description && (
+          <p className="mt-0.5 flex items-start gap-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <span className="shrink-0">📝</span>
+            <span className="whitespace-pre-wrap">{event.description}</span>
+          </p>
+        )}
       </div>
     </div>
   );
