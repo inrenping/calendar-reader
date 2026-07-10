@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, X } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard/header";
 import { EventTimeline } from "@/components/timeline/event-timeline";
 import { Card } from "@/components/ui/card";
@@ -13,6 +13,7 @@ const defaultStart = new Date(now.getFullYear(), now.getMonth(), 1);
 const defaultEnd = new Date(now.getFullYear(), now.getMonth() + 6, 1);
 
 export default function Home() {
+  const [allEvents, setAllEvents] = useState<CalendarEvent[]>([]);
   const [filteredEvents, setFilteredEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState(formatDate(defaultStart));
@@ -26,21 +27,29 @@ export default function Home() {
         startDate,
         endDate,
       });
-      const filtered = nameFilter
-        ? data.filter((e) => e.title.includes(nameFilter))
-        : data;
-      setFilteredEvents(filtered);
+      setAllEvents(data);
     } catch {
       // ignore
     } finally {
       setLoading(false);
     }
-  }, [startDate, endDate, nameFilter]);
+  }, [startDate, endDate]);
 
-  // Auto-query on mount
+  // 客户端筛选：名称变动只过滤已有数据
   useEffect(() => {
-    handleQuery();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const filtered = nameFilter
+      ? allEvents.filter((e) => e.title.includes(nameFilter))
+      : allEvents;
+    setFilteredEvents(filtered);
+  }, [allEvents, nameFilter]);
+
+  // 日期变化自动重新请求（300ms 防抖）
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleQuery();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [handleQuery]);
 
   const handleSelectDate = useCallback((date: Date) => {
     setTimeout(() => {
@@ -63,13 +72,23 @@ export default function Home() {
         <section className="mb-6 animate-fade-in-up">
           <Card className="p-4 sm:p-6">
             <div className="flex flex-wrap items-end gap-3">
-              <input
-                type="text"
-                value={nameFilter}
-                onChange={(e) => setNameFilter(e.target.value)}
-                placeholder="活动名称"
-                className="min-w-[200px] flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 placeholder-zinc-400 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500"
-              />
+              <div className="relative min-w-[200px] flex-1">
+                <input
+                  type="text"
+                  value={nameFilter}
+                  onChange={(e) => setNameFilter(e.target.value)}
+                  placeholder="活动名称"
+                  className="w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 pr-7 text-sm text-zinc-900 placeholder-zinc-400 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500"
+                />
+                {nameFilter && (
+                  <button
+                    onClick={() => setNameFilter("")}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
               <input
                 type="date"
                 value={startDate}
