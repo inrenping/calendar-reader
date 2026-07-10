@@ -19,6 +19,8 @@ export function TimelineItem({
   const dateId = `event-${format(event.date, "yyyy-MM-dd")}`;
   const sameDay = isSameDay(event.date, event.endDate);
   const dotColor = eventTypeConfig[event.type].dotColor;
+  const isPast =
+    format(event.date, "yyyy-MM-dd") < format(new Date(), "yyyy-MM-dd");
 
   return (
     <div id={dateId} className="relative flex gap-4 pb-6">
@@ -39,8 +41,18 @@ export function TimelineItem({
             onClick={() => onSelect(event.date)}
             className="group text-left"
           >
-            <h4 className="text-base font-bold text-zinc-900 transition-colors group-hover:text-primary dark:text-zinc-100">
+            <h4
+              className={cn(
+                "text-base font-bold text-zinc-900 transition-colors group-hover:text-primary dark:text-zinc-100",
+                isPast && "line-through text-zinc-400 dark:text-zinc-500"
+              )}
+            >
               {event.title}
+              {isPast && (
+                <span className="not-italic ml-2 inline-block rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-normal text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                  已结束
+                </span>
+              )}
             </h4>
           </button>
           <div className="shrink-0 text-xs text-zinc-400 dark:text-zinc-500 whitespace-nowrap">
