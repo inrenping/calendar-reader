@@ -1,0 +1,154 @@
+'use client';
+
+import React, { useEffect, useState, use, useRef } from 'react';
+import { cn } from "@/lib/utils";
+import MarkdownRenderer from "@/components/markdown-renderer";
+import docMenu from "@/lib/doc-menu.json";
+
+interface MenuItem {
+  text: string;
+  href: string;
+}
+
+interface MenuSection {
+  divider?: boolean;
+  items: MenuItem[];
+}
+
+interface DocPageProps {
+  params: Promise<{ slug: string }>;
+}
+export default function docPage({ params }: DocPageProps) {
+  const { slug } = use(params);
+  const [mdContent, setMdContent] = useState<string>('');
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [toc, setToc] = useState<{ id: string; text: string }[]>([]);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    fetch(`/docs/${slug}.md`)
+      .then((res) => {
+        if (!res.ok) throw new Error('文档加载失败');
+        return res.text();
+      })
+      .then((data) => {
+        setMdContent(data);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setMdContent('# 加载失败');
+        setIsLoading(false);
+      });
+  }, []);
+
+  // 当 Markdown 内容加载并渲染后，从 DOM 中提取所有 h2 并设置 ID
+  useEffect(() => {
+    if (!isLoading && contentRef.current) {
+      const headers = contentRef.current.querySelectorAll('h2');
+      const items = Array.from(headers).map((header, index) => {
+        const text = header.textContent || '';
+        // 生成符合 URL 规范的 ID
+        const id = text.toLowerCase()
+          .replace(/\s+/g, '-')
+          .replace(/[^\w-]/g, '') || `section-${index}`;
+
+        header.id = id; // 手动注入 ID 以供跳转
+        return { id, text };
+      });
+      setToc(items);
+    }
+  }, [isLoading, mdContent]);
+
+  // 平滑滚动跳转函数
+  const scrollToAnchor = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    const element = document.getElementById(id);
+    if (element) {
+      const offset = 80; // 考虑到顶部固定导航栏的偏移量
+      const elementPosition = element.getBoundingClientRect().top + window.scrollY;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+
+      // 更新 URL hash
+      window.history.pushState(null, '', `#${id}`);
+    }
+  };
+
+  return (
+    <div className={cn(
+      "flex flex-row gap-12 p-6 mx-auto flex-1 text-sm transition-all duration-300",
+      "w-full max-w-7xl"
+    )}>
+      {/* 左侧自定义导航菜单 */}
+      <aside className="hidden lg:block w-40 shrink-0">
+        <div className="sticky top-10">
+          <nav className="flex flex-col gap-4 text-muted-foreground/80">
+            {docMenu.map((section, sectionIndex) => (
+              <React.Fragment key={sectionIndex}>
+                {section.divider && sectionIndex > 0 && (
+                  <div />
+                )}
+                <div className="flex flex-col gap-3">
+                  {section.items.map((item, itemIndex) => (
+                    <a
+                      key={itemIndex}
+                      href={item.href}
+                      className="hover:text-primary transition-colors"
+                    >
+                      {item.text}
+                    </a>
+                  ))}
+                </div>
+              </React.Fragment>
+            ))}
+          </nav>
+        </div>
+      </aside>
+
+      {/* 中间正文内容 */}
+      <div className="flex-1 min-w-0" ref={contentRef}>
+        <section className="space-y-4">
+          <div className="text-left space-y-5 px-8 py-7 text-base text-foreground/90 leading-relaxed">
+            <div className="space-y-4 text-foreground">
+              {isLoading ? (
+                <div className="flex items-center justify-center py-10 text-muted-foreground animate-pulse">
+                  正在加载文档内容...
+                </div>
+              ) : (
+                <MarkdownRenderer content={mdContent} />
+              )}
+            </div>
+          </div>
+        </section >
+      </div>
+
+      {/* 右侧目录栏 (仅在大屏幕显示) */}
+      {!isLoading && toc.length > 0 && (
+        <aside className="hidden xl:block w-64 shrink-0">
+          <div className="sticky top-10 space-y-4">
+            {/* <div className="font-semibold text-foreground/70 uppercase tracking-wider text-[11px] px-4">
+              本页目录
+            </div> */}
+            <nav className="flex flex-col border-l border-border/60">
+              {toc.map((item, index) => (
+                <a
+                  key={index}
+                  href={`#${item.id}`}
+                  onClick={(e) => scrollToAnchor(e, item.id)}
+                  className="block pl-4 py-2 text-muted-foreground hover:text-primary hover:border-l hover:border-primary -ml-px transition-all duration-200"
+                >
+                  {item.text}
+                </a>
+              ))}
+            </nav>
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+}

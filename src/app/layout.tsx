@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "宁波地区相关赛历",
+  title: "我的赛历",
   description: "宁波及其周边地区马拉松路跑越野赛等信息汇总标记",
   icons: {
     icon: "/favicon.svg",

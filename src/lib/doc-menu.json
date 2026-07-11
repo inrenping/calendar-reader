@@ -1,0 +1,28 @@
+[
+  {
+    "items": [
+      {
+        "text": "订阅",
+        "href": "/doc/intro"
+      }
+    ]
+  },
+  {
+    "divider": true,
+    "items": [
+      {
+        "text": "推荐",
+        "href": "/doc/recommended"
+      }
+    ]
+  },
+  {
+    "divider": true,
+    "items": [
+      {
+        "text": "联系作者",
+        "href": "/doc/community"
+      }
+    ]
+  }
+]
