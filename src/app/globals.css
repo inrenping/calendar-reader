@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 /* Use .dark class for dark mode instead of prefers-color-scheme media query */
 @custom-variant dark (&:where(.dark, .dark *));
