@@ -24,8 +24,9 @@ export type GoogleEventCreator = {
 };
 
 export type GoogleEventTime = {
-  dateTime: string;
-  timeZone: string;
+  dateTime?: string;
+  timeZone?: string;
+  date?: string;
 };
 
 export type GoogleCalendarEvent = {
@@ -73,13 +74,19 @@ export function inferEventType(event: GoogleCalendarEvent): EventType {
   return "default";
 }
 
+function parseGoogleTime(time: GoogleEventTime): Date {
+  if (time.dateTime) return new Date(time.dateTime);
+  if (time.date) return new Date(time.date + "T00:00:00");
+  return new Date(NaN);
+}
+
 /** Convert a Google Calendar API event to our internal CalendarEvent model */
 export function convertGoogleEvent(event: GoogleCalendarEvent): CalendarEvent {
   return {
     id: event.id,
     title: event.summary,
-    date: new Date(event.start.dateTime),
-    endDate: new Date(event.end.dateTime),
+    date: parseGoogleTime(event.start),
+    endDate: parseGoogleTime(event.end),
     type: inferEventType(event),
     description: event.description,
     url: event.htmlLink,
